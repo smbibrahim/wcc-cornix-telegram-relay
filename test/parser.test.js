@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {parseTradingViewAlert} from "../src/parser.js";
+const longTemplate="#BTC/USDT~Exchanges: Binance Futures~Signal Type: Regular (Long)~Leverage: {margin} {leverage}x~~Entry: {entry}~~Take-Profit Targets:~1) {tp}~~Stop Targets:~1) {sl}";
+const shortTemplate="#ETH/USDT~Exchanges: Binance Futures~Signal Type: Regular (Short)~Leverage: {margin} {leverage}x~~Entry: {entry}~~Take-Profit Targets:~1) {tp}~~Stop Targets:~1) {sl}";
+function envelope(message,price,orderId="fill-1",time="2026-12-27T17:00:00Z",ticker="BINANCE:BTCUSDT.P"){return {message,price,order_id:orderId,time,ticker};}
+test("formats a long alert using TradingView JSON order-fill envelope",()=>{const p=parseTradingViewAlert(envelope(`WCC_LONG|50|30|10|Isolated|1.0001|${longTemplate}`,"100.12345678"));assert.match(p.message,/Leverage: Isolated 10x/);assert.match(p.message,/Entry: 100\.133469125678/);assert.match(p.message,/1\) 150\.200203688517/);assert.match(p.message,/1\) 70\.0934283879746/);assert.equal(p.type,"ENTRY");assert.match(p.eventKey,/fill-1/);});
+test("parses envelope encoded as raw JSON text",()=>{const p=parseTradingViewAlert(JSON.stringify(envelope(`WCC_LONG|50|30|10|Isolated|1|${longTemplate}`,"100")));assert.match(p.message,/Entry: 100/);});
+test("formats short alert and reverses target directions",()=>{const p=parseTradingViewAlert(envelope(`WCC_SHORT|50|30|5|Cross|0.9999|${shortTemplate}`,"2.123456789","short-1"));assert.match(p.message,/Leverage: Cross 5x/);assert.match(p.message,/Entry: 2\.1232444433211/);assert.match(p.message,/1\) 1\.06162222166055/);assert.match(p.message,/1\) 2\.76021777631743/);});
+test("keeps configured close command unchanged",()=>{const p=parseTradingViewAlert(envelope("WCC_CLOSE_LONG|/close SOL/USDT","100","exit-1"));assert.equal(p.message,"/close SOL/USDT");assert.equal(p.type,"EXIT");});
+test("supports legacy inline metadata suffix",()=>{const p=parseTradingViewAlert(`WCC_LONG|50|30|10|Isolated|1.0001|${longTemplate}|@WCC_META|100.12345678|2026-12-27T17:00:00Z|long`);assert.match(p.message,/Entry: 100\.133469125678/);});
+test("rejects alerts missing substituted fill price or event identity",()=>{assert.throws(()=>parseTradingViewAlert({message:"WCC_CLOSE_LONG|/close BTC/USDT",price:"{{strategy.order.price}}",time:"2026-12-27T17:00:00Z",order_id:"exit-2"}),/actual order fill price/);});

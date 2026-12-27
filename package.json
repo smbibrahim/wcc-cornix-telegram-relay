@@ -1,14 +1,14 @@
 {
   "name": "wcc-cornix-telegram-relay",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "private": true,
   "type": "module",
-  "description": "TradingView WCC relay to Telegram/Cornix and Binance USDⓈ-M Futures Demo",
+  "description": "Single-instance TradingView WCC relay to Telegram/Cornix and Binance USDⓈ-M Futures Demo",
   "engines": { "node": ">=20" },
   "scripts": {
-    "prestart": "tar -xzf wcc-binance-demo-update.tar.gz -C . && tar -xzf wcc-binance-route-fix.tar.gz -C . && tar -xzf wcc-alert-settings-noop-overlay.tar.gz -C .",
+    "prestart": "tar -xzf wcc-binance-demo-update.tar.gz -C . && tar -xzf wcc-binance-route-fix.tar.gz -C . && node scripts/patch-alert-noop.js",
     "start": "node src/server.js",
-    "pretest": "tar -xzf wcc-binance-demo-update.tar.gz -C . && tar -xzf wcc-binance-route-fix.tar.gz -C . && tar -xzf wcc-alert-settings-noop-overlay.tar.gz -C .",
+    "pretest": "tar -xzf wcc-binance-demo-update.tar.gz -C . && tar -xzf wcc-binance-route-fix.tar.gz -C . && node scripts/patch-alert-noop.js",
     "test": "node --test"
   },
   "dependencies": {}

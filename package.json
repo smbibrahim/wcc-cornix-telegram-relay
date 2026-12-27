@@ -1,0 +1,10 @@
+{
+  "name": "wcc-cornix-telegram-relay",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Single-instance in-memory FIFO TradingView WCC order-fill relay to Telegram/Cornix",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "dependencies": {}
+}
